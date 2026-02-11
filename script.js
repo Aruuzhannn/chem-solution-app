@@ -1,3 +1,7 @@
+// ===== Мұғалім кестесіне жіберу URL =====
+const RESULTS_ENDPOINT =
+  "https://script.google.com/macros/s/AKfycbw1mP2CMXPrKhuwH3tClUiDZIt-5-sHPQgg8M2uRDAGEZ4FYu_tLyemFOGaBEqobZwQow/exec";
+
 // ====== Глобал күй ======
 let currentTaskIndex = 0;
 let attemptsLeft = 1;          // 1 рет қайта көруге болады
@@ -243,9 +247,7 @@ const remedialTasks = {
 };
 
 // ====== UI көмекші ======
-function $(id) {
-  return document.getElementById(id);
-}
+function $(id) { return document.getElementById(id); }
 
 function showInfo(message) {
   const box = $("info");
@@ -261,8 +263,6 @@ function hideInfo() {
 
 function updateDisplay() {
   $("score").innerText = "Ұпай: " + score.toFixed(1);
-
-  // Қате статистикасын қысқа көрсетеміз
   $("errors").innerText =
     "Қателер → " +
     "Тығыздық: " + errorProfile.densityError +
@@ -275,20 +275,40 @@ function updateDisplay() {
 }
 
 // ====== Сақтау/жүктеу ======
-function storageKey() {
-  return "chemApp_" + studentName;
-}
+function storageKey() { return "chemApp_" + studentName; }
 
-function saveStudentData() {
+async function sendResultsToTeacherSheet() {
   if (!studentName) return;
+  if (!RESULTS_ENDPOINT) return;
 
-  const data = {
+  const payload = {
+    studentName,
     score,
     currentTaskIndex,
     errorProfile
   };
 
+  try {
+    // CORS үшін no-cors
+    await fetch(RESULTS_ENDPOINT, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payload)
+    });
+  } catch (e) {
+    // интернет әлсіз болса — үндемей қоямыз
+  }
+}
+
+function saveStudentData() {
+  if (!studentName) return;
+
+  const data = { score, currentTaskIndex, errorProfile };
   localStorage.setItem(storageKey(), JSON.stringify(data));
+
+  // Мұғалім кестесіне жіберу
+  sendResultsToTeacherSheet();
 }
 
 function loadStudentData() {
@@ -299,10 +319,8 @@ function loadStudentData() {
     const parsed = JSON.parse(raw);
     score = typeof parsed.score === "number" ? parsed.score : 0;
     currentTaskIndex = Number.isInteger(parsed.currentTaskIndex) ? parsed.currentTaskIndex : 0;
-    errorProfile = parsed.errorProfile ? { ...errorProfile, ...parsed.errorProfile } : errorProfile;
-  } catch (e) {
-    // егер бұзылған болса – елемейміз
-  }
+    if (parsed.errorProfile) errorProfile = { ...errorProfile, ...parsed.errorProfile };
+  } catch (e) {}
 }
 
 // ====== Логин ======
@@ -339,7 +357,6 @@ function shouldGoRemedial() {
 
 function renderTask(task) {
   $("question").innerText = task.question;
-
   const answersDiv = $("answers");
   answersDiv.innerHTML = "";
 
@@ -352,21 +369,21 @@ function renderTask(task) {
 }
 
 function showTask() {
-  // Алдымен remedial керек пе тексереміз (тек негізгі режимде)
   if (!remedialMode) {
     const type = shouldGoRemedial();
     if (type) {
       remedialMode = true;
       remedialType = type;
-      savedTaskIndex = currentTaskIndex; // қай есепте тұрғанын сақтаймыз
+      savedTaskIndex = currentTaskIndex;
       attemptsLeft = 1;
       hideInfo();
       renderTask(remedialTasks[type]);
+      saveStudentData();
+      updateDisplay();
       return;
     }
   }
 
-  // Негізгі есептер бітіп қалса
   if (currentTaskIndex >= tasks.length) {
     $("question").innerText = "Барлық есептер аяқталды! 🎉";
     $("answers").innerHTML = "";
@@ -382,14 +399,13 @@ function showTask() {
 }
 
 function checkAnswer(isCorrect) {
-  // Дұрыс жауап
   if (isCorrect) {
     if (remedialMode) {
-      // Түзету аяқталды → сол негізгі есепке қайта қайту
-      errorProfile[remedialType] = 0;         // осы тип қателерін “жойдық”
+      errorProfile[remedialType] = 0;
       remedialMode = false;
       remedialType = null;
-      currentTaskIndex = savedTaskIndex;      // сол есепке қайту
+
+      currentTaskIndex = savedTaskIndex;
       savedTaskIndex = null;
 
       saveStudentData();
@@ -399,7 +415,6 @@ function checkAnswer(isCorrect) {
       return;
     }
 
-    // негізгі режимде: 1-ші талпыныс болса 1 ұпай, 2-ші талпыныс болса 0.5
     score += (attemptsLeft === 1 ? 1 : 0.5);
     currentTaskIndex++;
 
@@ -412,21 +427,17 @@ function checkAnswer(isCorrect) {
 
   // Қате жауап
   if (remedialMode) {
-    // remedial-де қате болса: жай ескерту (қате типтерін негізгі профильге қоспаймыз)
     showInfo("Қате ❌ Түзету есебін қайта байқап көр.");
     return;
   }
 
-  // Негізгі режимде қате тіркеу
   const task = tasks[currentTaskIndex];
   errorProfile[task.errorType]++;
 
-  // 1 рет қайта көру мүмкіндігі
   if (attemptsLeft > 0) {
     attemptsLeft--;
     showInfo("Қате ❌ Түсіндірме: " + task.hint + " (Қайта байқап көр)");
   } else {
-    // 2 рет қате болса – келесі есепке өтеміз
     showInfo("Қате ❌ Екі рет қателестің, келесі есепке өтеміз.");
     currentTaskIndex++;
   }
