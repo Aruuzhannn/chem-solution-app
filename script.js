@@ -48,8 +48,8 @@ const tasks = [
       "Проценттер қосылмайды. Әр ерітінді үшін m=ρV, кейін m(зат)=ω·m. Соңында ωжалпы = mзатжалпы/mжалпы.",
     errorType: "mixingError",
     answers: [
-      { text: "21.32%", correct: true },
       { text: "45%", correct: false },
+      { text: "21.32%", correct: true },
       { text: "30%", correct: false },
       { text: "22%", correct: false }
     ]
@@ -76,9 +76,9 @@ const tasks = [
       "Көлемдік үлес: φ = Vгаз / Vжалпы · 100%. Бұл жерде масса керек емес.",
     errorType: "gasError",
     answers: [
-      { text: "30%", correct: true },
       { text: "45%", correct: false },
       { text: "25%", correct: false },
+      { text: "30%", correct: true },
       { text: "35%", correct: false }
     ]
   },
@@ -90,10 +90,10 @@ const tasks = [
       "m(ерітінді)=ρ·V. m(зат)=(25/100)·m(ерітінді) = 0.25·m(ерітінді).",
     errorType: "percentError",
     answers: [
-      { text: "130 г", correct: true },
+      { text: "25 г", correct: false },
       { text: "100 г", correct: false },
       { text: "520 г", correct: false },
-      { text: "25 г", correct: false }
+      { text: "130 г", correct: true }
     ]
   },
   {
@@ -118,8 +118,8 @@ const tasks = [
       "m1=ρ1V1, mзат1=0.20·m1. m2=ρ2·x, mзат2=0.50·m2. (mзат1+mзат2)/(m1+m2)=0.35 теңдеу құр.",
     errorType: "equationError",
     answers: [
-      { text: "257 мл", correct: true },
       { text: "200 мл", correct: false },
+      { text: "257 мл", correct: true },
       { text: "150 мл", correct: false },
       { text: "300 мл", correct: false }
     ]
@@ -143,8 +143,8 @@ const tasks = [
   hint: "Буланғанда еріген зат массасы сақталады: m(зат)=0.15·600. Жаңа ω = m(зат)/480·100%.",
   errorType: "evaporationError",
   answers: [
-    { text: "18.75%", correct: true },
     { text: "15.00%", correct: false }, // “процент сақталады” қате
+    { text: "18.75%", correct: true },
     { text: "12.00%", correct: false }, // массаның азаюын кері түсіну
     { text: "20.00%", correct: false }  // жуық, бірақ қате
   ]
@@ -156,9 +156,9 @@ const tasks = [
   hint: "m(CuSO4)=0.12·500=60 г. m(гидрат)=60·250/160. Су: 500 − m(гидрат).",
   errorType: "hydrateError",
   answers: [
-    { text: "93.75 г гидрат және 406.25 г су", correct: true },
     { text: "60 г гидрат және 440 г су", correct: false },     // гидратты CuSO4-пен шатастыру
     { text: "93.75 г гидрат және 350 г су", correct: false },  // жалпы массаны дұрыс толықтырмау
+    { text: "93.75 г гидрат және 406.25 г су", correct: true },
     { text: "100 г гидрат және 400 г су", correct: false }     // жуық, бірақ қате
   ]
 },
@@ -182,10 +182,10 @@ const tasks = [
   hint: "m1=ρV. m(зат)=0.16·m1. Су қосқанда m(зат) сақталады, mжалпы = m1 + 150.",
   errorType: "densityError",
   answers: [
-    { text: "11.74%", correct: true },
     { text: "16.00%", correct: false }, // “процент өзгермейді”
     { text: "10.67%", correct: false }, // 350 г деп қате алу (тығыздықты елемеу)
-    { text: "13.60%", correct: false }  // 150-ді қате қолдану/шала есептеу
+    { text: "13.60%", correct: false },  // 150-ді қате қолдану/шала есептеу
+    { text: "11.74%", correct: true }
   ]
 }
 ];
@@ -218,8 +218,8 @@ const remedialTasks = {
   percentError: {
     question: "Түзету (процент): 25% = ? (бөлшек түрінде)",
     answers: [
-      { text: "0.25", correct: true },
       { text: "25", correct: false },
+      { text: "0.25", correct: true },
       { text: "2.5", correct: false }
     ]
   },
@@ -240,8 +240,9 @@ const remedialTasks = {
   gasError: {
     question: "Түзету (газ): Көлемдік үлес формуласы?",
     answers: [
-      { text: "Vгаз/Vжалпы·100%", correct: true },
-      { text: "mгаз/mжалпы·100%", correct: false }
+     { text: "mгаз/mжалпы·100%", correct: false },
+     { text: "Vгаз/Vжалпы·100%", correct: true }
+      
     ]
   }
 };
@@ -462,4 +463,5 @@ window.onload = function () {
     showTask();
   }
 };
+
 
