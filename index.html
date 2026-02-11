@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ерітінді есептері</title>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background:#f4f6f8;
+  text-align:center;
+  padding:20px;
+}
+
+.container {
+  max-width:700px;
+  margin:auto;
+  background:white;
+  padding:25px;
+  border-radius:12px;
+  box-shadow:0 0 15px rgba(0,0,0,0.1);
+}
+
+button {
+  padding:10px 15px;
+  margin:8px 0;
+  border:none;
+  border-radius:6px;
+  cursor:pointer;
+  background:#4a90e2;
+  color:white;
+  width:100%;
+  font-size:16px;
+}
+
+button:hover { background:#357abd; }
+
+input {
+  padding:10px;
+  width:100%;
+  margin-bottom:10px;
+  font-size:16px;
+}
+
+#info {
+  margin-top:10px;
+  padding:10px;
+  border-radius:6px;
+  background:#fff3cd;
+  border:1px solid #ffe69c;
+  display:none;
+}
+
+.stats {
+  margin-bottom:15px;
+  font-size:14px;
+}
+</style>
+
+</head>
+<body>
+
+<div class="container">
+
+<h2>Ерітінділер бойынша тест</h2>
+
+<div id="loginSection">
+  <h3>Атыңды енгіз:</h3>
+  <input type="text" id="studentNameInput" placeholder="Аты-жөнің">
+  <button onclick="login()">Кіру</button>
+</div>
+
+<div id="appSection" style="display:none;">
+  <h3 id="welcome"></h3>
+
+  <div class="stats">
+    <div id="score"></div>
+    <div id="errors"></div>
+  </div>
+
+  <div id="question"></div>
+  <div id="answers"></div>
+  <div id="info"></div>
+
+  <button onclick="logout()">Шығу</button>
+</div>
+
+</div>
+
+<script src="script.js"></script>
+
+</body>
+</html>
